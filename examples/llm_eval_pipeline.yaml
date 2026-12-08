@@ -1,0 +1,28 @@
+name: llm_eval_pipeline
+description: Mock LLM evaluation pipeline (fan-out scoring then aggregate notify)
+tasks:
+  - name: prepare_prompt
+    handler: notify.log
+    params:
+      message: "Preparing evaluation dataset"
+
+  - name: score_relevance
+    handler: llm_eval.score
+    depends_on: [prepare_prompt]
+    params:
+      prompt: "Summarize the document"
+      seed: 42
+
+  - name: score_faithfulness
+    handler: llm_eval.score
+    depends_on: [prepare_prompt]
+    params:
+      prompt: "Summarize the document"
+      seed: 7
+
+  - name: report
+    handler: notify.log
+    depends_on: [score_relevance, score_faithfulness]
+    params:
+      channel: console
+      message: "LLM evaluation completed"

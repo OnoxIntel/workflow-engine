@@ -1,0 +1,23 @@
+name: retry_demo
+description: Demonstrates retries with exponential backoff on a flaky task
+tasks:
+  - name: prepare
+    handler: notify.log
+    params:
+      message: "Starting flaky workflow"
+
+  - name: flaky_step
+    handler: demo.flaky
+    depends_on: [prepare]
+    retries: 2
+    timeout_seconds: 10
+    backoff_seconds: 1
+    backoff_factor: 2
+    params:
+      fail_times: 1
+
+  - name: finish
+    handler: notify.log
+    depends_on: [flaky_step]
+    params:
+      message: "Flaky step recovered after retries"
