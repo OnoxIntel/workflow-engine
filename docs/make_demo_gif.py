@@ -45,7 +45,7 @@ frames = []
 for run_status, tasks, note in frames_data:
     img = Image.new("RGB", (W, H), bg)
     d = ImageDraw.Draw(img)
-    d.text((40, 28), "Fluxckore Workflow Engine", fill=text, font=FB)
+    d.text((40, 28), "Workflow Engine", fill=text, font=FB)
     d.text((40, 58), "Run: 8f3a1c2d  |  Workflow: etl_pipeline  |  workers: 3", fill=muted, font=F2)
     rs_color = color(run_status)
     d.rounded_rectangle([760, 30, 940, 62], radius=14, fill=rs_color)

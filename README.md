@@ -1,9 +1,11 @@
 <div align="center">
-  <img width="900" src="assets/banner.svg" alt="Fluxckore Workflow Engine">
+  <img width="900" src="assets/banner.svg" alt="Workflow Engine">
 </div>
 
 <p align="center">
   A workflow engine that runs DAG-based task pipelines with retries, parallel workers, and run-level observability.
+  <br>
+  <sub>Evolved from Fluxckore.</sub>
 </p>
 
 <p align="center">

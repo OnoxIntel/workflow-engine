@@ -94,7 +94,7 @@ export function App() {
     <div className="container">
       <header className="header">
         <div>
-          <p className="eyebrow">Fluxckore</p>
+          <p className="eyebrow">Control panel</p>
           <h1>Workflow Engine</h1>
           <p className="muted">Runs, task timelines, retries, and worker status.</p>
         </div>

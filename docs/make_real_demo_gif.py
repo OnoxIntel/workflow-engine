@@ -77,7 +77,7 @@ def color(status): return {"succeeded":green,"running":blue,"pending":gray,"fail
 frames=[]
 for snap in snapshots:
     img=Image.new('RGB',(W,H),bg); d=ImageDraw.Draw(img)
-    d.text((40,28),"Fluxckore Workflow Engine",fill=text,font=FB)
+    d.text((40,28),"Workflow Engine",fill=text,font=FB)
     d.text((40,58),f"Run: {run_id[:8]}  |  Workflow: etl_pipeline  |  workers: 3 (simulated)",fill=muted,font=F2)
     rs_color=color(snap['run_status'])
     d.rounded_rectangle([760,30,940,62],radius=14,fill=rs_color)
