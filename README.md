@@ -18,10 +18,6 @@
   <a href="#quick-start">Quick start</a> | <a href="#api">API</a> | <a href="#design-decisions">Design decisions</a> | <a href="#local-development">Local development</a>
 </p>
 
-<p align="center">
-  <img width="900" src="docs/demo.gif" alt="Workflow run demo">
-</p>
-
 ## Features
 
 - Register workflows as JSON/YAML (tasks, dependencies, edges)
