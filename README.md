@@ -202,6 +202,8 @@ Example workflows are in [`examples/`](examples/) (`etl_pipeline.yaml`, `retry_d
 
 | Script | Linux/macOS | Windows | Purpose |
 |---|---|---|---|
+| Install Docker | `sudo ./scripts/install-docker.sh` | `scripts\install-docker.bat` (Admin) | Install Docker/Compose |
+| Setup + run | `./scripts/setup-and-run.sh` | `scripts\setup-and-run.bat` | Check Docker, then start the system |
 | Start stack | `./scripts/start.sh` | `scripts\start.bat` | Build and start all services |
 | Start scaled | `./scripts/start-scaled.sh` | `scripts\start-scaled.bat` | Start with 3 workers |
 | Stop stack | `./scripts/stop.sh` | `scripts\stop.bat` | Stop services |
