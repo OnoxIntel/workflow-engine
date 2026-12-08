@@ -1,17 +1,33 @@
-# Fluxckore Workflow Engine
+<div align="center">
+  <img width="900" src="assets/banner.svg" alt="Fluxckore Workflow Engine">
+</div>
 
-A lightweight workflow orchestration engine that executes DAG-based task pipelines with retries, parallel workers, and run-level observability.
+<p align="center">
+  A workflow engine that runs DAG-based task pipelines with retries, parallel workers, and run-level observability.
+</p>
 
-It lets you register a workflow (JSON/YAML), launch runs, fan out tasks across multiple workers, and inspect task state/latency through a control API.
+<p align="center">
+  <a href="https://github.com/OnoxIntel/workflow-engine/actions/workflows/ci.yml"><img src="https://github.com/OnoxIntel/workflow-engine/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB?style=flat&logo=python&logoColor=white" alt="Python 3.11+">
+  <img src="https://img.shields.io/badge/Docker-Compose-2496ED?style=flat&logo=docker&logoColor=white" alt="Docker Compose">
+</p>
 
-## What it does
+<p align="center">
+  <a href="#quick-start">Quick start</a> | <a href="#api">API</a> | <a href="#design-decisions">Design decisions</a> | <a href="#local-development">Local development</a>
+</p>
 
-- **DAG workflows**: tasks + dependencies, with cycle detection and topological scheduling.
-- **Parallel execution**: ready tasks run concurrently when dependencies are satisfied.
-- **Retries & timeouts**: per-task retry policy (exponential backoff) and execution timeout.
-- **Resumable runs**: resume a failed run without re-executing tasks that already succeeded.
-- **Distributed workers**: API + workers are separate processes; workers scale horizontally.
-- **Observability**: structured JSON logs (`run_id`, `task_id`) and metrics endpoints.
+<p align="center">
+  <img width="900" src="docs/demo.gif" alt="Workflow run demo">
+</p>
+
+## Features
+
+- Register workflows as JSON/YAML (tasks, dependencies, edges)
+- Validate DAGs before execution (cycles, missing deps, duplicates, self-deps)
+- Run ready tasks in parallel across multiple workers
+- Retry failed tasks with configurable backoff and per-task timeout
+- Resume failed or paused runs without re-running succeeded tasks
+- Inspect run state, task timeline, and metrics through a REST API
 
 ## Architecture
 
@@ -34,45 +50,30 @@ flowchart LR
 
 ## Quick start
 
-### 1) Run everything with Docker
+Run the full stack (API, workers, PostgreSQL, Redis, frontend):
 
 ```bash
 docker compose up --build
 ```
 
 Services:
+
 - API: `http://localhost:8000`
 - Frontend: `http://localhost:3000`
 - PostgreSQL: `localhost:5432`
 - Redis: `localhost:6379`
 
-Health check:
-
-```bash
-curl http://localhost:8000/health
-```
-
-### 2) Scale workers (distributed execution)
+Scale workers:
 
 ```bash
 docker compose up --build --scale worker=3
 ```
 
-This starts 3 worker containers consuming from the same Redis queue. The database-backed atomic claim prevents double execution.
+The database-backed atomic claim prevents the same task from being executed twice when multiple workers are running.
 
-## Demo: register and run a workflow
+## Usage
 
-### Register the ETL example
-
-```bash
-curl -X POST http://localhost:8000/workflows \
-  -H "Content-Type: application/json" \
-  -d @examples/etl_pipeline.yaml
-```
-
-> If your shell does not send YAML as JSON automatically, use the JSON form below.
-
-JSON example:
+Register a workflow:
 
 ```bash
 curl -X POST http://localhost:8000/workflows \
@@ -89,7 +90,7 @@ curl -X POST http://localhost:8000/workflows \
   }'
 ```
 
-### Launch a run
+Start a run:
 
 ```bash
 curl -X POST http://localhost:8000/runs \
@@ -97,35 +98,28 @@ curl -X POST http://localhost:8000/runs \
   -d '{"workflow_id":"<WORKFLOW_ID>","params":{}}'
 ```
 
-### Inspect run status and task timeline
+Inspect the run:
 
 ```bash
 curl http://localhost:8000/runs/<RUN_ID>
 ```
 
-### Retry a failed run (resume without re-running succeeded tasks)
+Resume a failed or paused run (succeeded tasks are kept):
 
 ```bash
 curl -X POST http://localhost:8000/runs/<RUN_ID>/resume
 ```
 
-### Metrics
+<details>
+<summary>Demo script (PowerShell)</summary>
 
-```bash
-curl http://localhost:8000/metrics
-curl http://localhost:8000/metrics/prometheus
+`examples/demo.ps1` registers a workflow, starts a run, and polls status until it finishes:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\examples\demo.ps1
 ```
 
-## Demo (GIF)
-
-![Workflow run demo](docs/demo.gif)
-
-To record a real end-to-end demo (recommended for portfolio), capture this flow with ScreenToGif/ffmpeg:
-1. `docker compose up --build --scale worker=3`
-2. Register `examples/etl_pipeline.yaml`
-3. Launch a run
-4. Open `http://localhost:3000` and show the task timeline
-5. (Optional) trigger a failing task and click **Retry failed tasks** / call `POST /runs/{id}/resume`
+</details>
 
 ## API
 
@@ -133,18 +127,18 @@ To record a real end-to-end demo (recommended for portfolio), capture this flow 
 |---|---|---|
 | POST | `/workflows` | Register a workflow definition |
 | GET | `/workflows` | List workflows |
-| GET | `/workflows/{id}` | Get workflow |
+| GET | `/workflows/{id}` | Get a workflow |
 | POST | `/runs` | Start a run |
 | GET | `/runs` | List runs |
-| GET | `/runs/{id}` | Run detail + task timeline |
+| GET | `/runs/{id}` | Run detail and task timeline |
 | POST | `/runs/{id}/pause` | Pause a run |
-| POST | `/runs/{id}/resume` | Resume failed/paused run (keeps succeeded tasks) |
+| POST | `/runs/{id}/resume` | Resume a failed or paused run |
 | POST | `/runs/{id}/cancel` | Cancel a run |
-| GET | `/metrics` | JSON metrics |
-| GET | `/metrics/prometheus` | Prometheus text metrics |
+| GET | `/metrics` | Metrics (JSON) |
+| GET | `/metrics/prometheus` | Metrics (Prometheus text) |
 | GET | `/health` | Health check |
 
-## Workflow definition format
+## Workflow definition
 
 ```yaml
 name: etl_pipeline
@@ -168,42 +162,37 @@ tasks:
 edges: [] # optional; depends_on is supported
 ```
 
+Example workflows are in [`examples/`](examples/) (`etl_pipeline.yaml`, `retry_demo.yaml`, `llm_eval_pipeline.yaml`).
+
 ## Design decisions
 
-- **DAG validation before execution**: workflows are parsed and validated (duplicate names, missing deps, self-deps, cycles) before being stored.
-- **PostgreSQL as source of truth**: workflows, runs, task state, and attempt history live in Postgres for durability and queryability.
-- **Redis as ready queue**: workers consume ready tasks via `BLPOP`; delayed retries are stored in a Redis ZSET and moved when due.
-- **No double execution with multiple workers**: workers claim tasks with an atomic DB transition (`pending -> running` where status is still pending). Only one worker wins the claim. Queue messages are at-least-once; claiming is idempotent.
-- **Resume semantics**: resuming a failed/paused run resets only non-succeeded tasks to `pending` and keeps `succeeded` tasks intact.
-- **Retries**: failures record an attempt, then either requeue with exponential backoff or mark the task terminally failed and skip downstream tasks.
-- **Crash recovery**: stale running tasks (expired lease) can be re-queued by the worker maintenance loop.
+- **DAG validation before execution.** Workflows are parsed and validated before being stored (duplicate names, missing deps, self-deps, cycles).
+- **PostgreSQL for state.** Workflows, runs, task state, and attempt history live in Postgres.
+- **Redis for ready tasks.** Workers consume ready tasks via `BLPOP`; delayed retries are stored in a Redis ZSET and moved when due.
+- **Atomic claim for worker safety.** Queue delivery is at-least-once, but a task is executed only when a worker wins the DB transition `pending -> running`. This avoids double execution with `--scale worker=3`.
+- **Resume keeps succeeded tasks.** Resuming a failed or paused run resets only non-succeeded tasks to `pending`.
+- **Retry and failure handling.** Failures record an attempt, then requeue with backoff or mark the task failed and skip downstream tasks.
+- **Crash recovery.** Stale running tasks (expired lease) can be re-queued by the worker maintenance loop.
 
 ## Project structure
 
 ```text
 .
-├── README.md
 ├── docker-compose.yml
 ├── examples/
-│   ├── etl_pipeline.yaml
-│   ├── retry_demo.yaml
-│   └── llm_eval_pipeline.yaml
 ├── engine/
 │   ├── Dockerfile
-│   ├── requirements.txt
-│   ├── mypy.ini
-│   ├── alembic.ini
 │   ├── alembic/
 │   ├── app/
+│   │   ├── api/          # FastAPI routes
+│   │   ├── core/         # DAG, scheduler, retry, orchestrator
+│   │   ├── models/       # SQLAlchemy models
+│   │   ├── schemas/      # Pydantic schemas
 │   │   ├── main.py
-│   │   ├── worker.py
-│   │   ├── api/
-│   │   ├── core/        # dag, scheduler, retry, orchestrator
-│   │   ├── models/
-│   │   └── schemas/
-│   ├── handlers/
+│   │   └── worker.py
+│   ├── handlers/         # built-in demo handlers
 │   └── tests/
-├── frontend/
+├── frontend/             # React + TypeScript run panel
 └── .github/workflows/ci.yml
 ```
 
@@ -214,17 +203,23 @@ python -m venv .venv
 # Windows: .venv\Scripts\activate
 # Linux/macOS: source .venv/bin/activate
 pip install -r engine/requirements.txt
+```
 
-# Run API (requires Postgres + Redis)
+Run the API (requires PostgreSQL and Redis):
+
+```bash
 cd engine
 alembic upgrade head
 uvicorn engine.app.main:app --reload
+```
 
-# Run worker (separate terminal)
+Run a worker in a separate terminal:
+
+```bash
 python -m engine.app.worker
 ```
 
-## Tests & quality
+## Tests
 
 ```bash
 ruff check engine
@@ -232,10 +227,8 @@ mypy --config-file engine/mypy.ini --explicit-package-bases engine/app engine/ha
 pytest -q engine/tests
 ```
 
-The test suite covers DAG validation (cycles/unknown deps/duplicates), topological readiness, retry policy, resume behavior (succeeded tasks are not re-run), and atomic task claiming.
+The test suite covers DAG validation (cycles, unknown deps, duplicates), topological readiness, retry policy, resume behavior (succeeded tasks are not re-run), and atomic task claiming.
 
-## Notes
-
-- The frontend is a minimal React + TypeScript panel for run inspection.
-- Built-in demo handlers live in `engine/handlers/` (`etl.*`, `notify.log`, `llm_eval.score`, `demo.flaky`).
-- For a real production deployment, add auth, stronger lease heartbeats, observability exporters, and a managed migration pipeline.
+<div align="center">
+  <sub><a href="https://github.com/OnoxIntel/workflow-engine">Repository</a> | <a href="https://github.com/OnoxIntel/workflow-engine/actions/workflows/ci.yml">CI</a></sub>
+</div>
