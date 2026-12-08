@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+cd "$(dirname "$0")/.."
 
 # Demo: register a workflow, start a run, and poll status.
 # Prereq: stack running (./scripts/start.sh or ./scripts/start-scaled.sh)
