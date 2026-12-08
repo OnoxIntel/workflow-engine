@@ -29,7 +29,9 @@ jobs:
         run: mypy --config-file engine/mypy.ini --explicit-package-bases engine/app engine/handlers
 
       - name: Pytest
-        run: pytest -q engine/tests
+        run: python -m pytest -q engine/tests
+        env:
+          PYTHONPATH: .
 
   docker-build:
     runs-on: ubuntu-latest

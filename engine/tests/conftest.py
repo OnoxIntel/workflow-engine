@@ -1,11 +1,18 @@
 from __future__ import annotations
 
 import os
+import sys
+from pathlib import Path
 from collections.abc import Generator
 
 import pytest
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
+
+# Ensure repo root is importable when running pytest from different working dirs.
+ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
 # Use SQLite for tests before importing app modules that read settings.
 os.environ.setdefault("DATABASE_URL", "sqlite+pysqlite:///./test_workflow.db")

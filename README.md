@@ -226,7 +226,7 @@ python -m engine.app.worker
 ```bash
 ruff check engine
 mypy --config-file engine/mypy.ini --explicit-package-bases engine/app engine/handlers
-pytest -q engine/tests
+python -m pytest -q engine/tests
 ```
 
 The test suite covers DAG validation (cycles, unknown deps, duplicates), topological readiness, retry policy, resume behavior (succeeded tasks are not re-run), and atomic task claiming.
