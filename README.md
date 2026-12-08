@@ -198,6 +198,16 @@ Example workflows are in [`examples/`](examples/) (`etl_pipeline.yaml`, `retry_d
 └── .github/workflows/ci.yml
 ```
 
+## Scripts
+
+| Script | Linux/macOS | Windows | Purpose |
+|---|---|---|---|
+| Start stack | `./scripts/start.sh` | `scripts\start.bat` | Build and start all services |
+| Start scaled | `./scripts/start-scaled.sh` | `scripts\start-scaled.bat` | Start with 3 workers |
+| Stop stack | `./scripts/stop.sh` | `scripts\stop.bat` | Stop services |
+| Run demo | `./scripts/demo.sh` | `scripts\demo.bat` | Register and run the demo workflow |
+| Run checks | `./scripts/test.sh` | `scripts\test.bat` | Ruff, mypy, pytest |
+
 ## Local development
 
 ```bash
